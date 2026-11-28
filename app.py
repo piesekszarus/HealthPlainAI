@@ -253,10 +253,10 @@ with st.sidebar:
     st.divider()
 
     st.subheader("Navigation")
-    st.write("🏠 Home")
-    st.write("📄 Upload document")
-    st.write("💬 Ask a question")
-    st.write("📝 Appointment preparation")
+    st.markdown('<a href="#top">🏠 Home</a>', unsafe_allow_html=True)
+    st.markdown('<a href="#upload-document">📄 Upload document</a>', unsafe_allow_html=True)
+    st.markdown('<a href="#ask-question">💬 Ask a question</a>', unsafe_allow_html=True)
+    st.markdown('<a href="#appointment-preparation">📝 Appointment preparation</a>', unsafe_allow_html=True)
 
     st.divider()
 
@@ -341,7 +341,7 @@ st.divider()
 # -----------------------------
 # DOCUMENT UPLOAD
 # -----------------------------
-
+st.markdown('<div id="upload-document"></div>', unsafe_allow_html=True)
 st.subheader("📄 Upload your document")
 
 st.write(
@@ -544,6 +544,7 @@ if "medical_terminology" in st.session_state:
 
             except Exception as e:
                 st.error(f"Something went wrong: {e}")
+st.markdown('<div id="appointment-preparation"></div>', unsafe_allow_html=True)
 
 if "doctor_questions" in st.session_state:
 
@@ -573,7 +574,7 @@ st.caption(
     "medical advice."
 )
 st.divider()
-
+st.markdown('<div id="ask-question"></div>', unsafe_allow_html=True)
 st.subheader("💬 Ask HealthPlain AI")
 
 st.write(
