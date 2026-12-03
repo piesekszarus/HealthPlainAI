@@ -145,8 +145,6 @@ def answer_document_question(document_text, user_question):
 
     INSTRUCTIONS:
 
-        INSTRUCTIONS:
-
     1. Treat the uploaded document as the primary source of truth.
 
     2. Only say that something is in the document if it is
@@ -841,6 +839,9 @@ if library_items:
                 st.caption(f"Added {item['added_at']} · PDF")
             with action_col1:
                 if st.button("Open", key=f"open_library_{item['id']}", use_container_width=True):
+                    if item["text"] != st.session_state.get("document_text"):
+                        for state_key in ("ai_explanation", "medical_terminology", "doctor_questions", "document_answer"):
+                            st.session_state.pop(state_key, None)
                     st.session_state["document_text"] = item["text"]
                     st.session_state["document_name"] = item["name"]
                     st.session_state["help_option"] = "Plain-language explanation"
@@ -1538,6 +1539,9 @@ if st.button("Read my document", use_container_width=True):
                     )
 
                 else:
+                    if extracted_text != st.session_state.get("document_text"):
+                        for key in ("ai_explanation", "medical_terminology", "doctor_questions", "document_answer"):
+                            st.session_state.pop(key, None)
                     st.session_state["document_text"] = extracted_text
                     st.session_state["document_name"] = uploaded_file.name
                     st.session_state["help_option"] = help_option
@@ -1599,36 +1603,23 @@ if "document_text" in st.session_state:
 
 
 
-if "document_text" in st.session_state and st.button(
-    "Generate my explanation",
-    use_container_width=True
-):
-
-    with st.spinner("HealthPlain AI is reading your document..."):
-
-         try:
-           
-             explanation = explain_healthcare_document(
-                st.session_state["document_text"],
-                 st.session_state["help_option"],
-                explanation_level
-             )
-
-             st.session_state["ai_explanation"] = explanation
-             st.success("Your document has been analysed successfully. Your explanation is ready below.")
-             st.markdown("## Your healthcare explanation")
-
-             with st.container(border=True):
-                st.markdown(explanation)
-
-         except Exception as e:
-            st.error(f"Something went wrong: {e}")
+if "document_text" in st.session_state:
+    if st.button("Generate my explanation", use_container_width=True):
+        with st.spinner("HealthPlain AI is reading your document..."):
+            try:
+                st.session_state["ai_explanation"] = explain_healthcare_document(
+                    st.session_state["document_text"],
+                    st.session_state["help_option"],
+                    explanation_level
+                )
+                st.success("Your document has been analysed successfully.")
+            except Exception as e:
+                st.error(f"Something went wrong: {e}")
 
     if "ai_explanation" in st.session_state:
         st.subheader("Your plain-English explanation")
-
-        st.markdown(st.session_state["ai_explanation"])
-
+        with st.container(border=True):
+            st.markdown(st.session_state["ai_explanation"])
         st.info(
             "HealthPlain AI provides general information to help you "
             "understand healthcare documents. It does not provide a "
@@ -1636,13 +1627,8 @@ if "document_text" in st.session_state and st.button(
         )
 
     st.divider()
-
     st.subheader("Medical Terminology Translator")
-
-    st.write(
-        "Discover what complicated medical words and phrases "
-        "in your document mean."
-    )
+    st.write("Discover what complicated medical words and phrases in your document mean.")
 
 if "document_text" in st.session_state and st.button(
     "Translate medical terminology",
@@ -1661,33 +1647,24 @@ if "document_text" in st.session_state and st.button(
             except Exception as e:
                 st.error(f"Something went wrong: {e}")
 
-if "medical_terminology" in st.session_state:
-
-    st.subheader("Your medical terminology explained")
-
-    with st.container(border=True):
-        st.markdown(st.session_state["medical_terminology"])
+if "document_text" in st.session_state:
+    if "medical_terminology" in st.session_state:
+        st.subheader("Your medical terminology explained")
+        with st.container(border=True):
+            st.markdown(st.session_state["medical_terminology"])
 
     st.divider()
-
     st.subheader("Prepare for Your Doctor's Appointment")
-
     st.write(
         "Generate helpful questions based on your uploaded "
         "healthcare document to prepare for your next appointment."
     )
-
     if st.button("Generate questions for my doctor", use_container_width=True):
-
         with st.spinner("HealthPlain AI is preparing your questions..."):
-
             try:
-                questions = generate_doctor_questions(
+                st.session_state["doctor_questions"] = generate_doctor_questions(
                     st.session_state["document_text"]
                 )
-
-                st.session_state["doctor_questions"] = questions
-
             except Exception as e:
                 st.error(f"Something went wrong: {e}")
 st.markdown('<div id="appointment-preparation"></div>', unsafe_allow_html=True)
